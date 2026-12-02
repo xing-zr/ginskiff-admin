@@ -40,12 +40,20 @@ type DB struct {
 type Redis struct {
 	Host            string   `mapstructure:"host"`
 	Password        string   `mapstructure:"password"`
+	Prefix          string   `mapstructure:"prefix"`
 	DefaultDB       int      `mapstructure:"default_db"`
 	SentinelService string   `mapstructure:"sentinel_service"`
 	SentinelAddrs   []string `mapstructure:"sentinel_addrs"`
 	PoolSize        int      `mapstructure:"pool_size"`
 	MinIdleConns    int      `mapstructure:"min_idle_conns"`
 	MaxRetries      int      `mapstructure:"max_retries"`
+}
+
+// JWT 登录令牌配置
+type JWT struct {
+	Secret             string `mapstructure:"secret"`
+	ExpireHours        int    `mapstructure:"expire_hours"`
+	RefreshExpireHours int    `mapstructure:"refresh_expire_hours"`
 }
 
 type Logger struct {
@@ -69,6 +77,7 @@ type Config struct {
 	DB               DB            `mapstructure:"db"`
 	Redis            Redis         `mapstructure:"redis"`
 	Logger           Logger        `mapstructure:"logger"`
+	JWT              JWT           `mapstructure:"jwt"`
 }
 
 var Conf Config
@@ -156,5 +165,11 @@ func applyDefaults() {
 	}
 	if Conf.Redis.MaxRetries == 0 {
 		Conf.Redis.MaxRetries = 3
+	}
+	if Conf.JWT.ExpireHours <= 0 {
+		Conf.JWT.ExpireHours = 72
+	}
+	if Conf.JWT.RefreshExpireHours <= 0 {
+		Conf.JWT.RefreshExpireHours = 168
 	}
 }

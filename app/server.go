@@ -11,6 +11,7 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/xing-zr/ginskiff/app/middlewares"
 	"github.com/xing-zr/ginskiff/app/router"
+	"github.com/xing-zr/ginskiff/app/services"
 	"github.com/xing-zr/ginskiff/config"
 	"github.com/xing-zr/ginskiff/internal/db"
 	"github.com/xing-zr/ginskiff/internal/logger"
@@ -30,6 +31,10 @@ func Init(configPath string) {
 	db.Init()
 	// redis初始化
 	redis.Init()
+	// 初始化API路由
+	if err := services.InitAPIRoutes(); err != nil {
+		logger.Logger.Fatal("load api routes", zap.Error(err))
+	}
 }
 
 func (h *Server) Run() {

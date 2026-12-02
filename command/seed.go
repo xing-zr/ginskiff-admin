@@ -12,7 +12,7 @@ func newSeed() *cobra.Command {
 		Short: "Seed the database",
 		Long:  "name is a seeder method. Pass all to run every seeder.",
 		Example: `  ginskiff seed all
-  ginskiff seed Users`,
+  ginskiff seed AdminSeed`,
 		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			app.Init(".")

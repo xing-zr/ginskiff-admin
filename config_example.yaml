@@ -8,10 +8,10 @@ path:
 db:
   db_driver: MySQL # PostgreSQL
   host: 127.0.0.1:3306
-  name: base_gin
+  name: base_gin_admin
   username: root
-  password: hengda
-  prefix: guc_
+  password: root
+  prefix:
   max_open_conns: 200
   max_idle_conns: 10
   conn_max_lifetime: 1h
@@ -31,6 +31,10 @@ redis:
 #    - 192.168.10.158:26379
 #    - 192.168.10.159:26379
 #    - 192.168.10.160:26379
+jwt:
+  secret: change-me-to-a-random-string-at-least-32
+  expire_hours: 72
+  refresh_expire_hours: 168
 logger:
   filename: logs/logs.log
   log_type: daily

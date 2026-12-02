@@ -16,6 +16,16 @@ func Migration() {
 // GetModels 返回对象map
 func GetModels() []any {
 	return []any{
-		&models.Users{},
+		&models.AdminUser{},
+		&models.AdminRole{},
+		&models.AdminMenu{},
+		&models.AdminDept{},
+		&models.AdminPermission{},
+		&models.AdminAPI{},
+		&models.AdminUserRole{},
+		&models.AdminRoleMenu{},
+		&models.AdminRolePermission{},
+		&models.AdminLoginLog{},
+		&models.AdminOpLog{},
 	}
 }

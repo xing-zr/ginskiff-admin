@@ -13,9 +13,12 @@ import (
 // 业务码五位：第 1 位 1 表示系统错误、2 表示业务错误，中间两位是模块，末两位是具体错误。
 // 新增码用 MustRegister 登记，重复的码会在启动时 panic。
 const (
-	CodeOK          = 0
-	CodeServerError = 10101
-	CodeParamError  = 10103
+	CodeOK           = 0
+	CodeServerError  = 10101
+	CodeParamError   = 10103
+	CodeUnauthorized = 20101
+	CodeForbidden    = 20103
+	CodeTooMany      = 20104
 )
 
 type codeSpec struct {
@@ -37,6 +40,9 @@ func init() {
 	MustRegister(CodeOK, http.StatusOK, "ok")
 	MustRegister(CodeServerError, http.StatusInternalServerError, "服务器内部错误，请稍后再试")
 	MustRegister(CodeParamError, http.StatusBadRequest, "参数错误")
+	MustRegister(CodeUnauthorized, http.StatusUnauthorized, "未登录或登录已失效")
+	MustRegister(CodeForbidden, http.StatusForbidden, "没有权限")
+	MustRegister(CodeTooMany, http.StatusTooManyRequests, "请求过于频繁，请稍后再试")
 }
 
 // Result 统一接口返回。
@@ -109,6 +115,26 @@ func Fail(c *gin.Context, httpStatus, code int, message string) {
 		Message: message,
 		TraceID: trace.ID(c.Request.Context()),
 	})
+}
+
+// FailBadRequest 参数或业务校验失败。
+func FailBadRequest(c *gin.Context, message string) {
+	Abort(c, NewError(http.StatusBadRequest, CodeParamError, message))
+}
+
+// FailUnauthorized 登录态无效。
+func FailUnauthorized(c *gin.Context, message string) {
+	Abort(c, NewError(http.StatusUnauthorized, CodeUnauthorized, message))
+}
+
+// FailForbidden 已登录但没有权限。
+func FailForbidden(c *gin.Context, message string) {
+	Abort(c, NewError(http.StatusForbidden, CodeForbidden, message))
+}
+
+// FailServer 服务端错误。message 会返回给调用方。
+func FailServer(c *gin.Context, message string) {
+	Abort(c, NewError(http.StatusInternalServerError, CodeServerError, message))
 }
 
 // Abort 记录业务错误里携带的原因，并把业务码返回给调用方。
